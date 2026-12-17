@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.6 - 2026-12-17
+
+### Changed
+
+- **Engine 0.19.4**: gradient text previews the way Outlook and Yahoo Mail draw
+  it, the new Outlook counts as supporting gradients, and Yahoo Mail on the web
+  is laid out in its real message column.
+
 ## 0.14.5 - 2026-11-18
 
 ### Changed
