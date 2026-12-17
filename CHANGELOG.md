@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.5 - 2026-11-18
+
+### Changed
+
+- **Engine 0.19.3**: update the bundled analysis engine to the latest release.
+
 ## 0.14.4 - 2026-11-18
 
 ### Changed
