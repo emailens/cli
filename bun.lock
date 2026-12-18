@@ -6,7 +6,7 @@
       "name": "@emailens/cli",
       "devDependencies": {
         "@anthropic-ai/sdk": "^0.52.0",
-        "@emailens/engine": "^0.19.4",
+        "@emailens/engine": "^0.19.5",
         "@react-email/components": "1.0.12",
         "@react-email/render": "^2.3.1",
         "@types/bun": "^1.4.0",
@@ -57,7 +57,7 @@
 
     "@colors/colors": ["@colors/colors@1.5.0", "", {}, "sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ=="],
 
-    "@emailens/engine": ["@emailens/engine@0.19.4", "", { "dependencies": { "cheerio": "^1.2.0", "css-tree": "^3.1.0" }, "peerDependencies": { "@maizzle/framework": ">=5.0.0 <7.0.0", "@react-email/components": ">=0.0.36", "@react-email/render": ">=1.0.0", "isolated-vm": ">=5.0.0", "mjml": ">=4.0.0", "playwright-core": ">=1.40.0", "react": "^18.0.0 || ^19.0.0", "react-email": ">=6.0.0", "sharp": ">=0.33.0", "sucrase": "^3.35.0" }, "optionalPeers": ["@maizzle/framework", "@react-email/components", "@react-email/render", "isolated-vm", "mjml", "playwright-core", "react", "react-email", "sharp", "sucrase"] }, "sha512-R4srB3s016czX55w46hwf0W6cIZR0coHT5mivdivpt8IwPKd52SqwYczRH9SNoe35LD0OiBH3y1L9qzYbb44kQ=="],
+    "@emailens/engine": ["@emailens/engine@0.19.5", "", { "dependencies": { "cheerio": "^1.2.0", "css-tree": "^3.1.0" }, "peerDependencies": { "@maizzle/framework": ">=5.0.0 <7.0.0", "@react-email/components": ">=0.0.36", "@react-email/render": ">=1.0.0", "isolated-vm": ">=5.0.0", "mjml": ">=4.0.0", "playwright-core": ">=1.40.0", "react": "^18.0.0 || ^19.0.0", "react-email": ">=6.0.0", "sharp": ">=0.33.0", "sucrase": "^3.35.0" }, "optionalPeers": ["@maizzle/framework", "@react-email/components", "@react-email/render", "isolated-vm", "mjml", "playwright-core", "react", "react-email", "sharp", "sucrase"] }, "sha512-0cu2Rr0O6P+hLAwspya2JgDgM6GZ3/HhJdBQ2CzkZvQqX63DkfG8G76x9VpcwKbfWTCeyRssaNZ1aItj2eM3lw=="],
 
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.28.2", "", { "os": "aix", "cpu": "ppc64" }, "sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ=="],
 

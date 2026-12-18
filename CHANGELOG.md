@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.7 - 2026-12-18
+
+### Changed
+
+- **Engine 0.19.5**: dark mode previews Outlook for Android and Yahoo Mail the
+  way the real apps draw it, Outlook Classic layout matches today's Outlook on
+  178 of 179 test cases, and `[if !gte mso 9]` blocks are read as "not Outlook".
+
 ## 0.14.6 - 2026-12-17
 
 ### Changed
