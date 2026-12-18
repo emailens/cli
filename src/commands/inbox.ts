@@ -17,6 +17,41 @@ const SERVER_WAIT_SECONDS = 20;
 
 export type FailOn = "all" | "check" | "drift" | "none";
 
+/**
+ * Reads ID arguments from the raw words. Test and run IDs are random
+ * base64url, so about 1 in 64 begins with "-", and citty reads
+ * `--run-id -TuEw…` as an empty run-id plus a cluster of short flags. Here a
+ * string flag always takes the next word, and an unknown word is a positional.
+ */
+export function idArgs(
+  rawArgs: string[],
+  types: Record<string, "string" | "boolean">,
+): { flags: Record<string, string>; positionals: string[] } {
+  const flags: Record<string, string> = {};
+  const positionals: string[] = [];
+  for (let i = 0; i < rawArgs.length; i++) {
+    const word = rawArgs[i];
+    if (word === "--") {
+      positionals.push(...rawArgs.slice(i + 1));
+      break;
+    }
+    const flag = longFlag(word);
+    const type = flag && types[flag.name];
+    if (!flag || !type) positionals.push(word);
+    else if (type === "string") {
+      const value = flag.value ?? rawArgs[++i];
+      if (value !== undefined) flags[flag.name] = value;
+    }
+  }
+  return { flags, positionals };
+}
+
+function longFlag(word: string): { name: string; value?: string } | undefined {
+  if (!word.startsWith("--")) return undefined;
+  const eq = word.indexOf("=");
+  return eq === -1 ? { name: word.slice(2) } : { name: word.slice(2, eq), value: word.slice(eq + 1) };
+}
+
 interface Row {
   ok: boolean;
   text: string;
@@ -132,16 +167,26 @@ export async function waitForEmail(
   return { code: 2, error, failures: [] };
 }
 
+const flagTypes = (def: Record<string, { type: string }>) =>
+  Object.fromEntries(
+    Object.entries(def).flatMap(([name, a]) => (a.type === "string" || a.type === "boolean" ? [[name, a.type]] : [])),
+  ) as Record<string, "string" | "boolean">;
+
+const beginArgs = {
+  // Not required: citty would reject an ID that begins with "-" before run();
+  // run() reads it with idArgs and reports a missing one itself.
+  testId: { type: "positional", required: false, description: "Saved email test ID" },
+  "api-key": { type: "string", description: "API key (default: EMAILENS_API_KEY)" },
+  json: { type: "boolean", description: "Output run metadata as JSON" },
+} as const;
+
 const begin = defineCommand({
   meta: { name: "begin", description: "Start a saved email test run before your app sends the staging email" },
-  args: {
-    testId: { type: "positional", required: true, description: "Saved email test ID" },
-    "api-key": { type: "string", description: "API key (default: EMAILENS_API_KEY)" },
-    json: { type: "boolean", description: "Output run metadata as JSON" },
-  },
-  async run({ args }) {
-    const apiKey = (args["api-key"] as string | undefined) ?? process.env.EMAILENS_API_KEY;
-    const testId = args.testId as string | undefined;
+  args: beginArgs,
+  async run({ args, rawArgs }) {
+    const raw = idArgs(rawArgs, flagTypes(beginArgs));
+    const apiKey = raw.flags["api-key"] ?? process.env.EMAILENS_API_KEY;
+    const testId = raw.positionals[0];
     if (!apiKey || !testId) {
       console.error(pc.red("  Usage: emailens inbox begin <test-id> (set EMAILENS_API_KEY)."));
       process.exitCode = 2;
@@ -177,39 +222,45 @@ const begin = defineCommand({
   },
 });
 
+const waitArgs = {
+  subject: { type: "string", description: "Part of the subject to wait for (case-insensitive)" },
+  sender: { type: "string", description: "Part of the sender to wait for" },
+  inbox: { type: "string", description: "Inbox id (default: any of your inboxes)" },
+  since: {
+    type: "string",
+    description: "Only mail after this: ISO time, epoch ms, or a duration back (default 2m)",
+  },
+  timeout: { type: "string", description: "Seconds to wait (default 60, at most 600)", default: "60" },
+  "fail-on": {
+    type: "string",
+    description: "What fails the step: all (default), check, drift, none",
+    default: "all",
+  },
+  "api-key": { type: "string", description: "API key (default: EMAILENS_API_KEY)" },
+  test: { type: "string", description: "Saved test ID; pair with --run-id" },
+  "run-id": { type: "string", description: "Run ID returned by inbox begin" },
+  json: { type: "boolean", description: "Output as JSON" },
+} as const;
+
 const wait = defineCommand({
   meta: {
     name: "wait",
     description:
       "Wait for an email your app sent to your test inbox; fail if it is no longer the email you checked, or changed since it last arrived",
   },
-  args: {
-    subject: { type: "string", description: "Part of the subject to wait for (case-insensitive)" },
-    sender: { type: "string", description: "Part of the sender to wait for" },
-    inbox: { type: "string", description: "Inbox id (default: any of your inboxes)" },
-    since: {
-      type: "string",
-      description: "Only mail after this: ISO time, epoch ms, or a duration back (default 2m)",
-    },
-    timeout: { type: "string", description: "Seconds to wait (default 60, at most 600)", default: "60" },
-    "fail-on": {
-      type: "string",
-      description: "What fails the step: all (default), check, drift, none",
-      default: "all",
-    },
-    "api-key": { type: "string", description: "API key (default: EMAILENS_API_KEY)" },
-    test: { type: "string", description: "Saved test ID; pair with --run-id" },
-    "run-id": { type: "string", description: "Run ID returned by inbox begin" },
-    json: { type: "boolean", description: "Output as JSON" },
-  },
-  async run({ args }) {
+  args: waitArgs,
+  async run({ args, rawArgs }) {
+    // Server-issued IDs can begin with "-"; read them from the raw words.
+    const raw = idArgs(rawArgs, flagTypes(waitArgs));
+    const testId = raw.flags.test;
+    const runId = raw.flags["run-id"];
     const apiKey = (args["api-key"] as string | undefined) ?? process.env.EMAILENS_API_KEY;
     const failOn = String(args["fail-on"]) as FailOn;
     if (!apiKey) {
       console.error(pc.red("  Set EMAILENS_API_KEY (or pass --api-key). Keys are at app.emailens.dev/dashboard/api."));
       process.exit(2);
     }
-    if (Boolean(args.test) !== Boolean(args["run-id"])) {
+    if (Boolean(testId) !== Boolean(runId)) {
       console.error(pc.red("  --test and --run-id must be provided together."));
       process.exit(2);
     }
@@ -232,8 +283,8 @@ const wait = defineCommand({
       since,
       timeout: Math.min(600, Math.max(1, Number(args.timeout) || 60)),
       failOn,
-      testId: args.test as string | undefined,
-      runId: args["run-id"] as string | undefined,
+      testId,
+      runId,
     });
 
     if (args.json) {

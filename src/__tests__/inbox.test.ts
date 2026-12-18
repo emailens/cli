@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parseSince, waitForEmail } from "../commands/inbox.js";
+import { idArgs, parseSince, waitForEmail } from "../commands/inbox.js";
 
 const now = Date.parse("2026-10-17T12:00:00Z");
 
@@ -51,5 +51,34 @@ describe("inbox wait", () => {
   test("nothing arriving is an error", async () => {
     const r = await waitForEmail({ ...opts, timeout: 1 }, answer(408, {}));
     expect(r.code).toBe(2);
+  });
+});
+
+// Test and run IDs are random base64url, so about 1 in 64 begins with "-".
+// citty reads "--run-id -TuEw…" as an empty run-id plus short flags; a
+// deploy's release-email check failed on that (2026-12-18).
+describe("IDs that begin with a dash", () => {
+  const wait = { "run-id": "string", test: "string", json: "boolean" } as const;
+  const begin = { "api-key": "string", json: "boolean" } as const;
+
+  test("a flag's value is the next word, even one starting with '-'", () => {
+    const parsed = idArgs(["--test", "6WDBy97URS-Z9w", "--run-id", "-TuEw1mrQfLNrFWkIE", "--json"], wait);
+    expect(parsed.flags).toEqual({ test: "6WDBy97URS-Z9w", "run-id": "-TuEw1mrQfLNrFWkIE" });
+  });
+  test("--flag=value too", () => {
+    expect(idArgs(["--run-id=-TuEw", "--test=-6WD"], wait).flags).toEqual({ "run-id": "-TuEw", test: "-6WD" });
+  });
+  test("a positional ID starting with '-'", () => {
+    expect(idArgs(["-6WDBy97URS", "--json"], begin).positionals).toEqual(["-6WDBy97URS"]);
+    expect(idArgs(["--api-key", "k", "-6WDBy97URS"], begin)).toEqual({ flags: { "api-key": "k" }, positionals: ["-6WDBy97URS"] });
+  });
+  test("an ID starting with '--' that is no flag stays a positional", () => {
+    expect(idArgs(["--6WDBy97URS", "--json"], begin).positionals).toEqual(["--6WDBy97URS"]);
+  });
+  test("an explicit empty value does not swallow the next word", () => {
+    expect(idArgs(["--run-id=", "--test", "T"], wait).flags).toEqual({ "run-id": "", test: "T" });
+  });
+  test("after --, everything is positional", () => {
+    expect(idArgs(["--json", "--", "--6WD"], begin).positionals).toEqual(["--6WD"]);
   });
 });
