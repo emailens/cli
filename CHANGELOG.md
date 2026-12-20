@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.8 - 2026-12-20
+
+### Changed
+
+- **Engine 0.19.6**: the border-radius fix for Outlook Classic gives every
+  client the same button; its HTML link is now sized like its VML button.
+
+### Fixed
+
+- `inbox begin` and `inbox wait` read test and run IDs that begin with "-"
+  (about 1 in 64). Before, such an ID was read as flags, and `inbox wait`
+  could wait on any email instead of the one sent.
+
 ## 0.14.7 - 2026-12-18
 
 ### Changed
