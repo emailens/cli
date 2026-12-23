@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.10 - 2026-12-24
+
+### Added
+
+- **Engine 0.19.8** warns about an inline `color:#fff!important`: with no space
+  before the `!`, Outlook Classic reads no colour and the text turns black.
+
+### Changed
+
+- Four findings that cost points for nothing are gone: a white body background,
+  `overflow-wrap: anywhere` on words that fit their line, `box-sizing` beside a
+  zero padding, and `text-decoration-line` that repeats `text-decoration`.
+
 ## 0.14.9 - 2026-12-23
 
 ### Added
