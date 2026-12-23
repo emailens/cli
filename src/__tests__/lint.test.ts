@@ -91,7 +91,7 @@ beforeAll(() => {
     /* 8 */ "<body>",
     /* 9 */ '  <a href="http://example.com/track">Track your order</a>',
     /* 10 */ '  <img src="https://example.com/a.png">',
-    /* 11 */ "  <p>Hello {{first_name}}</p>",
+    /* 11 */ '  <p class="card">Hello {{first_name}}</p>',
     /* 12 */ FOOT,
   ].join("\n");
   located = join(dir, "located.html");

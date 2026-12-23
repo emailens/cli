@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.14.9 - 2026-12-23
+
+### Added
+
+- **Engine 0.19.7** reports text Outlook Classic does not draw: a line-height
+  that is a number above 0 and below 1, such as `line-height: 0.94` on a
+  headline. It is an error, and the advice gives the px value to write.
+
+### Changed
+
+- Scores rise for many emails: findings that cost points for something the
+  client draws correctly are gone, mostly in Outlook Classic, Yahoo Mail and
+  Proton Mail. A style rule that reaches no element no longer counts.
+- Yahoo Mail on the web now warns about `box-shadow`, which it drops.
+- Previews draw the fonts, centring and phone widths of the real clients more
+  closely.
+
 ## 0.14.8 - 2026-12-20
 
 ### Changed
