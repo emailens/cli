@@ -10,6 +10,13 @@
   its `borderColor`, and coloured Tailwind shadows no longer use `color-mix()`.
   `lint` and `react-email` already render with your project's own version.
 
+### Fixed
+
+- With `--json` or `--quiet`, `analyze`, `preview`, `audit`, `export` and `fix`
+  exited with code 1 and no message when a template did not compile or a file
+  was missing. The reason now goes to stderr; stdout stays clean for a script.
+- Skipped screenshots are reported the same way.
+
 ## 0.14.12 - 2026-12-26
 
 ### Added

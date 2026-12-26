@@ -4,10 +4,9 @@ import pc from "picocolors";
 import Table from "cli-table3";
 import {
   auditEmail,
-  CompileError,
   type AuditReport,
 } from "@emailens/engine";
-import { parseTargetingPolicy, readInput, resolveFormat, TARGETING_POLICY_ARG, toFramework } from "../utils.js";
+import { exitWithError, parseTargetingPolicy, readInput, resolveFormat, TARGETING_POLICY_ARG, toFramework } from "../utils.js";
 import { compile } from "@emailens/engine/compile";
 import { printScoreTable, printWarnings } from "../output/terminal.js";
 
@@ -90,12 +89,7 @@ export default defineCommand({
         printQualitySummary(report, skip, { quiet: args.quiet });
       }
     } catch (err) {
-      if (err instanceof CompileError) {
-        spinner?.fail(`Compilation failed (${err.phase}): ${err.message}`);
-      } else {
-        spinner?.fail((err as Error).message);
-      }
-      process.exit(1);
+      exitWithError(spinner, err);
     }
   },
 });

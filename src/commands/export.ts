@@ -7,7 +7,6 @@ import {
   analyzeEmail,
   generateCompatibilityScore,
   simulateDarkMode,
-  CompileError,
   type CSSWarning,
 } from "@emailens/engine";
 
@@ -19,7 +18,7 @@ try {
 } catch {
   // older engine version
 }
-import { parseTargetingPolicy, readInput, resolveClients, resolveFormat, TARGETING_POLICY_ARG, toFramework } from "../utils.js";
+import { exitWithError, parseTargetingPolicy, readInput, resolveClients, resolveFormat, say, TARGETING_POLICY_ARG, toFramework } from "../utils.js";
 import { compile } from "@emailens/engine/compile";
 import { generateHtmlReport } from "../output/html-report.js";
 import { formatJsonOutput } from "../output/json.js";
@@ -142,7 +141,7 @@ export default defineCommand({
           );
           spinner?.succeed(`Screenshots saved (${results.size} files)`);
         } catch (err) {
-          spinner?.warn(`Screenshots skipped: ${(err as Error).message}`);
+          say(spinner, "warn", `Screenshots skipped: ${(err as Error).message}`);
         }
       }
 
@@ -178,7 +177,7 @@ export default defineCommand({
         writeFileSync(txtPath, plainText);
         spinner?.succeed(`Plain text saved to ${txtPath}`);
       } else if (args["plain-text"] && !toPlainText) {
-        spinner?.warn("Plain text export requires @emailens/engine >=0.8.6");
+        say(spinner, "warn", "Plain text export requires @emailens/engine >=0.8.6");
       }
 
       if (!args.quiet) {
@@ -187,12 +186,7 @@ export default defineCommand({
         console.log();
       }
     } catch (err) {
-      if (err instanceof CompileError) {
-        spinner?.fail(`Compilation failed (${err.phase}): ${err.message}`);
-      } else {
-        spinner?.fail((err as Error).message);
-      }
-      process.exit(1);
+      exitWithError(spinner, err);
     }
   },
 });

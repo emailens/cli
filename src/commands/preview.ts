@@ -5,10 +5,9 @@ import {
   analyzeEmail,
   generateCompatibilityScore,
   simulateDarkMode,
-  CompileError,
   type CSSWarning,
 } from "@emailens/engine";
-import { parseTargetingPolicy, readInput, resolveClients, resolveFormat, TARGETING_POLICY_ARG, toFramework } from "../utils.js";
+import { exitWithError, parseTargetingPolicy, readInput, resolveClients, resolveFormat, say, TARGETING_POLICY_ARG, toFramework } from "../utils.js";
 import { compile } from "@emailens/engine/compile";
 import { printScoreTable, printWarnings } from "../output/terminal.js";
 import { printJson } from "../output/json.js";
@@ -126,7 +125,7 @@ export default defineCommand({
           );
           spinner?.succeed(`Screenshots saved to ${outDir} (${results.size} files)`);
         } catch (err) {
-          spinner?.warn(`Screenshots skipped: ${(err as Error).message}`);
+          say(spinner, "warn", `Screenshots skipped: ${(err as Error).message}`);
         }
       }
 
@@ -138,12 +137,7 @@ export default defineCommand({
         printWarnings(filteredWarnings, { quiet: args.quiet });
       }
     } catch (err) {
-      if (err instanceof CompileError) {
-        spinner?.fail(`Compilation failed (${err.phase}): ${err.message}`);
-      } else {
-        spinner?.fail((err as Error).message);
-      }
-      process.exit(1);
+      exitWithError(spinner, err);
     }
   },
 });

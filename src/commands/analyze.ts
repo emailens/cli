@@ -3,9 +3,8 @@ import ora from "ora";
 import {
   analyzeEmail,
   generateCompatibilityScore,
-  CompileError,
 } from "@emailens/engine";
-import { parseTargetingPolicy, positionsApply, readInput, resolveClients, resolveFormat, TARGETING_POLICY_ARG, toFramework } from "../utils.js";
+import { exitWithError, parseTargetingPolicy, positionsApply, readInput, resolveClients, resolveFormat, TARGETING_POLICY_ARG, toFramework } from "../utils.js";
 import { compile } from "@emailens/engine/compile";
 import { printScoreTable, printWarnings } from "../output/terminal.js";
 import { printJson } from "../output/json.js";
@@ -93,12 +92,7 @@ export default defineCommand({
         printWarnings(filteredWarnings, { quiet: args.quiet });
       }
     } catch (err) {
-      if (err instanceof CompileError) {
-        spinner?.fail(`Compilation failed (${err.phase}): ${err.message}`);
-      } else {
-        spinner?.fail((err as Error).message);
-      }
-      process.exit(1);
+      exitWithError(spinner, err);
     }
   },
 });

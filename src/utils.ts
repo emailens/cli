@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { EMAIL_CLIENTS, type Framework, type InputFormat, type TargetingPolicy } from "@emailens/engine";
-import { detectFormat } from "@emailens/engine/compile";
+import { CompileError, detectFormat } from "@emailens/engine/compile";
 
 const VALID_FORMATS = new Set(["html", "jsx", "mjml", "maizzle"]);
 
@@ -126,4 +126,19 @@ export function parseTargetingPolicy(raw?: string): TargetingPolicy | undefined 
   if (raw == null || raw === "") return undefined;
   if (raw === "progressive" || raw === "strict" || raw === "lenient") return raw;
   throw new Error(`Unknown targeting policy "${raw}". Valid: progressive, strict, lenient`);
+}
+
+type Reporter = Record<"fail" | "warn", (message: string) => unknown>;
+
+/** A failure or warning, on stderr when --json or --quiet turned the spinner off. */
+export function say(spinner: Reporter | null, kind: keyof Reporter, message: string): void {
+  if (spinner) spinner[kind](message);
+  else console.error(message);
+}
+
+/** Says why the command failed, and ends it. */
+export function exitWithError(spinner: Reporter | null, err: unknown): never {
+  const { message } = err as Error;
+  say(spinner, "fail", err instanceof CompileError ? `Compilation failed (${err.phase}): ${message}` : message);
+  process.exit(1);
 }

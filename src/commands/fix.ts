@@ -7,10 +7,9 @@ import {
   generateAiFix,
   estimateAiFixTokens,
   AI_FIX_SYSTEM_PROMPT,
-  CompileError,
   type AiProvider,
 } from "@emailens/engine";
-import { parseTargetingPolicy, readInput, resolveClients, resolveFormat, TARGETING_POLICY_ARG, toFramework } from "../utils.js";
+import { exitWithError, parseTargetingPolicy, readInput, resolveClients, resolveFormat, say, TARGETING_POLICY_ARG, toFramework } from "../utils.js";
 import { compile } from "@emailens/engine/compile";
 
 export default defineCommand({
@@ -149,7 +148,7 @@ export default defineCommand({
       // Check for API key
       const apiKey = process.env.ANTHROPIC_API_KEY;
       if (!apiKey) {
-        spinner?.fail("ANTHROPIC_API_KEY environment variable is required");
+        say(spinner, "fail", "ANTHROPIC_API_KEY environment variable is required");
         console.error(pc.dim("\n  Set it with: export ANTHROPIC_API_KEY=sk-ant-...\n"));
         process.exit(1);
       }
@@ -169,7 +168,7 @@ export default defineCommand({
       try {
         Anthropic = (await import("@anthropic-ai/sdk")).default;
       } catch {
-        spinner?.fail("@anthropic-ai/sdk is required for the fix command");
+        say(spinner, "fail", "@anthropic-ai/sdk is required for the fix command");
         console.error(pc.dim("\n  Install it with: npm install @anthropic-ai/sdk\n"));
         process.exit(1);
       }
@@ -218,12 +217,7 @@ export default defineCommand({
         console.log("\n" + result.code);
       }
     } catch (err) {
-      if (err instanceof CompileError) {
-        spinner?.fail(`Compilation failed (${err.phase}): ${err.message}`);
-      } else {
-        spinner?.fail((err as Error).message);
-      }
-      process.exit(1);
+      exitWithError(spinner, err);
     }
   },
 });
