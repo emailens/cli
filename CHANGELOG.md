@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.13 - 2026-12-26
+
+### Changed
+
+- The React Email built into the CLI goes from 6.11.16 to **6.11.23**. It renders
+  a template read from stdin or with `--format jsx`, and the ones given to
+  `audit`, `analyze` and `preview`: a button keeps its `calc()` padding, an `Hr`
+  its `borderColor`, and coloured Tailwind shadows no longer use `color-mix()`.
+  `lint` and `react-email` already render with your project's own version.
+
 ## 0.14.12 - 2026-12-26
 
 ### Added
