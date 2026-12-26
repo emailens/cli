@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.11 - 2026-12-26
+
+### Changed
+
+- **Engine 0.19.9**: dark previews follow what real apps drew of one newsletter.
+  Apple Mail leaves an email with its own page colour as it is, Outlook on the
+  web and on iPhone keep each colour's hue, and so does Gmail on iPhone.
+- `font-variant-caps` is dropped for Yahoo on the web, Yahoo for Android and
+  Outlook Classic, and Gmail for Android draws no underline on an unstyled link.
+- The dark-mode contrast check no longer warns about grey text on near-white.
+
 ## 0.14.10 - 2026-12-24
 
 ### Added
