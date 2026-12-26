@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.14.12 - 2026-12-26
+
+### Added
+
+- **Engine 0.19.10** reports text that disappears in Apple Mail's dark mode: in
+  an email that opts in with `color-scheme`, a pure white background is not
+  painted, so black text sits on the dark window. Use `#fffffe`, or recolour
+  both in a dark block. The dark preview shows it too.
+
+### Fixed
+
+- The dark-mode coverage warning no longer says Apple Mail keeps such a
+  background white.
+
 ## 0.14.11 - 2026-12-26
 
 ### Changed
