@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.14 - 2026-12-28
+
+### Fixed
+
+- **Engine 0.19.11** no longer reports elements as "too narrow" or "too wide"
+  when they are not. In new Outlook the design is laid out at the window's
+  width, as the app does. In Outlook Classic a button, tile or badge is measured
+  as the box a reader sees, and an image that did not load is not measured.
+- Outlook Classic previews: a bordered button is as wide as Outlook draws it,
+  and an image with `height="auto"` and a later `height="40"` is 40px tall.
+- New Outlook previews: images keep the size the email gives them.
+
 ## 0.14.13 - 2026-12-26
 
 ### Changed
