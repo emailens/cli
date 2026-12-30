@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.15 - 2026-12-30
+
+### Fixed
+
+- **Engine 0.19.12** previews leave out what Yahoo Mail drops from an inline
+  style: a `background-image` whose URL is in quotes, on the web and on Android,
+  and on Android also a `font-family` that names a font in quotes.
+- Outlook on iPhone previews: gradients are not drawn, as on Android.
+- Outlook Classic previews: `font-family: inherit` draws in Cambria, and a VML
+  shape that holds another shape loses the text in it.
+- Design check: a too-wide email is shrunk the way each phone app does it, in
+  the fonts that phone has. Outlook Classic ignores a width on the body.
+
 ## 0.14.14 - 2026-12-28
 
 ### Fixed
